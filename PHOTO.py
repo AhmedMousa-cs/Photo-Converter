@@ -16,6 +16,8 @@ from pathlib import Path
 from PIL import Image
 from pillow_heif import register_heif_opener
 
+__version__ = "1.0.0"
+
 # Register HEIF/HEIC support with Pillow
 register_heif_opener()
 
@@ -114,6 +116,11 @@ def convert_image(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Convert images between HEIC/HEIF, JPG, PNG, and WEBP."
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
     )
     parser.add_argument("input", help="Path to the input image")
     parser.add_argument(

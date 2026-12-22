@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
 from PIL import Image
 
-from PHOTO import convert_image
+from PHOTO import __version__, convert_image, main
 
 
 class PhotoConverterTests(unittest.TestCase):
@@ -75,6 +77,13 @@ class PhotoConverterTests(unittest.TestCase):
         txt.write_text("not an image", encoding="utf-8")
         with self.assertRaises(ValueError):
             convert_image(txt)
+
+    def test_version_flag(self) -> None:
+        output = StringIO()
+        with redirect_stdout(output), self.assertRaises(SystemExit) as exc:
+            main(["--version"])
+        self.assertEqual(exc.exception.code, 0)
+        self.assertIn(__version__, output.getvalue())
 
 
 if __name__ == "__main__":

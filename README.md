@@ -50,6 +50,9 @@ python PHOTO.py photo.png --format webp
 
 # Quality for JPEG / WEBP / HEIC (1-100, default 95)
 python PHOTO.py photo.jpg --quality 90
+
+# Show the tool version
+python PHOTO.py --version
 ```
 
 If input and output would have the same name (for example `photo.jpg` →
