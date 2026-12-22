@@ -62,6 +62,10 @@ overwriting the original.
 Photo-Converter/
 ├── PHOTO.py           # CLI converter
 ├── requirements.txt   # Pillow + pillow-heif
+├── tests/
+│   └── test_photo.py  # unit tests with synthetic images
+├── .github/workflows/
+│   └── tests.yml      # CI test workflow
 ├── .gitignore
 └── README.md
 ```
@@ -73,6 +77,15 @@ Photo-Converter/
    RGB before JPEG encoding.
 3. `img.save(output, format=..., quality=...)` writes the target format, with
    quality applied only to lossy formats (JPEG, WEBP, HEIC).
+
+## Testing
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests create synthetic images in a temporary directory; they never touch
+your personal photos. CI runs the same command on every push and pull request.
 
 ## Notes
 
