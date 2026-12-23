@@ -6,6 +6,7 @@ Examples:
     python PHOTO.py photo.heic photo.jpg       # HEIC -> JPG
     python PHOTO.py photo.heic --format png    # -> photo.png
     python PHOTO.py photo.png --quality 90     # JPEG/HEIC quality
+    python PHOTO.py photo.jpg --dry-run        # print the target without writing
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from pathlib import Path
 from PIL import Image
 from pillow_heif import register_heif_opener
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 # Register HEIF/HEIC support with Pillow
 register_heif_opener()
@@ -59,11 +60,15 @@ def convert_image(
     output: str | Path | None = None,
     fmt: str | None = None,
     quality: int = 95,
+    dry_run: bool = False,
 ) -> Path:
     """Convert *source* to another image format and return the output path.
 
     If *output* is omitted, the output is written next to the source with a
     matching extension: JPG/PNG/WEBP become HEIC by default, and HEIC becomes JPG.
+
+    When *dry_run* is true, the arguments are validated and the resolved output
+    path is returned without creating any directories or writing a file.
     """
     source = Path(source)
     if not source.is_file():
@@ -94,6 +99,9 @@ def convert_image(
 
     if output.resolve() == source.resolve():
         raise ValueError("Input and output paths must be different.")
+
+    if dry_run:
+        return output
 
     output.parent.mkdir(parents=True, exist_ok=True)
 
@@ -143,6 +151,11 @@ def main(argv: list[str] | None = None) -> int:
         metavar="1-100",
         help="Quality for JPEG, WEBP, and HEIC output (default: 95)",
     )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate the arguments and print the output path without writing a file",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -151,11 +164,15 @@ def main(argv: list[str] | None = None) -> int:
             output=args.output,
             fmt=args.format,
             quality=args.quality,
+            dry_run=args.dry_run,
         )
     except (FileNotFoundError, ValueError, OSError) as exc:
         parser.exit(status=1, message=f"Error: {exc}\n")
 
-    print(f"Conversion complete! File saved as {result}")
+    if args.dry_run:
+        print(f"Would convert {args.input} -> {result}")
+    else:
+        print(f"Conversion complete! File saved as {result}")
     return 0
 
 

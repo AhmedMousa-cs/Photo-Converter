@@ -85,6 +85,22 @@ class PhotoConverterTests(unittest.TestCase):
         self.assertEqual(exc.exception.code, 0)
         self.assertIn(__version__, output.getvalue())
 
+    def test_dry_run_does_not_write_file(self) -> None:
+        out = self.tmp / "dry.heic"
+        returned = convert_image(self.jpg, out, dry_run=True)
+        self.assertEqual(returned, out)
+        self.assertFalse(out.exists())
+
+    def test_cli_dry_run_prints_target_without_writing(self) -> None:
+        out = self.tmp / "cli-dry.webp"
+        output = StringIO()
+        with redirect_stdout(output):
+            rc = main([str(self.png), str(out), "--dry-run"])
+        self.assertEqual(rc, 0)
+        self.assertIn("Would convert", output.getvalue())
+        self.assertIn(str(out), output.getvalue())
+        self.assertFalse(out.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

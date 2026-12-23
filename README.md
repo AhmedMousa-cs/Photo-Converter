@@ -53,6 +53,9 @@ python PHOTO.py photo.jpg --quality 90
 
 # Show the tool version
 python PHOTO.py --version
+
+# Validate arguments and show the output path without writing any file
+python PHOTO.py photo.jpg --dry-run
 ```
 
 If input and output would have the same name (for example `photo.jpg` →
