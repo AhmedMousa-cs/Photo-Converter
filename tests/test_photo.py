@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
 
@@ -100,6 +100,13 @@ class PhotoConverterTests(unittest.TestCase):
         self.assertIn("Would convert", output.getvalue())
         self.assertIn(str(out), output.getvalue())
         self.assertFalse(out.exists())
+
+    def test_cli_dry_run_missing_input_exits_with_error(self) -> None:
+        err = StringIO()
+        with redirect_stderr(err), self.assertRaises(SystemExit) as exc:
+            main([str(self.tmp / "missing.jpg"), "--dry-run"])
+        self.assertEqual(exc.exception.code, 1)
+        self.assertIn("Input file not found", err.getvalue())
 
 
 if __name__ == "__main__":
